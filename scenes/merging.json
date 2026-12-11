@@ -1,0 +1,33 @@
+{
+ "id": "merging",
+ "title": "Merging dev into main changes GitHub, not toytalk.org",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "dev, the branch where new work lands, holds 125 commits that main doesn't. They bring toy creation, the Workshop, Chat v2, the shelf, and admin role changes.",
+   "move_ms": 2400,
+   "hold_ms": 5710
+  },
+  {
+   "t": "Merging dev into main changes GitHub. toytalk.org keeps running its old code.",
+   "move_ms": 2000,
+   "hold_ms": 3310
+  },
+  {
+   "t": "Our two GitHub workflows run the automatic checks, but only on a pull request, a proposed change. Nothing on GitHub can reach the host.",
+   "move_ms": 1600,
+   "hold_ms": 5050
+  },
+  {
+   "t": "The deploy is a person with a key to the host, pulling the code and running the prod script.",
+   "move_ms": 2800,
+   "hold_ms": 3760
+  },
+  {
+   "t": "Three database changes come with it, and they only go one way. Once they run, the old code doesn't match the database any more.",
+   "move_ms": 2000,
+   "hold_ms": 4810
+  }
+ ]
+}

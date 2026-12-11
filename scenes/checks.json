@@ -1,0 +1,28 @@
+{
+ "id": "checks",
+ "title": "Checking it before prod",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Before prod, the tag gets two rehearsals. One is a copy of the site on a laptop, and the other is a smoke deploy to dev.toytalk.org.",
+   "move_ms": 1400,
+   "hold_ms": 4960
+  },
+  {
+   "t": "On the laptop we run lint, coverage and every test, plant breaks to show the tests can fail, and rehearse the backup, the deploy and both ways back with made-up data. Then the smoke deploy upgrades the usability test's version on dev.toytalk.org.",
+   "move_ms": 2400,
+   "hold_ms": 8380
+  },
+  {
+   "t": "Only prod can show us four things. They're its student data going through the four database changes, its settings and secrets, its disk and certificate, and its live connections to the GPU servers.",
+   "move_ms": 1800,
+   "hold_ms": 6910
+  },
+  {
+   "t": "So the first time this code meets prod's student data is on toytalk.org, which is why the backup comes first.",
+   "move_ms": 2000,
+   "hold_ms": 4270
+  }
+ ]
+}

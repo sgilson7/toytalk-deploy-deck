@@ -1,0 +1,33 @@
+{
+ "id": "scope",
+ "title": "What goes into v2.0.0",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Five pieces of work are in flight. dev itself already has #84 merged in.",
+   "move_ms": 1600,
+   "hold_ms": 3160
+  },
+  {
+   "t": "dev as it is goes in. The 65 system tests need a rerun, because #84 merged after they last passed.",
+   "move_ms": 1600,
+   "hold_ms": 3940
+  },
+  {
+   "t": "#79 adds a safety check on each reply. Jiayu fixed what our review asked for on 11 Dec, so it now waits only on its reviewer model being tested and approved. Until then, on dev's settings, every chat turn would come back unavailable.",
+   "move_ms": 1600,
+   "hold_ms": 7990
+  },
+  {
+   "t": "#80 and #85, the kit work, wait for the next release. #80 adds a fourth one-way database change, and #85 hasn't been reviewed.",
+   "move_ms": 1800,
+   "hold_ms": 4780
+  },
+  {
+   "t": "The Kokoro voice is designed but not built, and it merges after this release.",
+   "move_ms": 1200,
+   "hold_ms": 3310
+  }
+ ]
+}

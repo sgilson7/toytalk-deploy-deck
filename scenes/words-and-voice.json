@@ -1,0 +1,33 @@
+{
+ "id": "words-and-voice",
+ "title": "Where students' words go, and what voice they hear",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "A student's question goes to chat-service on the toytalk.org host, which asks a model for the reply.",
+   "move_ms": 1400,
+   "hold_ms": 4000
+  },
+  {
+   "t": "DEPLOYMENT.md says that model is Llama on Hazel, with no OpenAI key on prod, so students' words go to the university's cluster and not to OpenAI.",
+   "move_ms": 1600,
+   "hold_ms": 5350
+  },
+  {
+   "t": "Hazel has no reliable GPU right now, and the dev site runs gpt-5.4-mini. Shipping that would send students' words to OpenAI, so it's your decision, not a setting.",
+   "move_ms": 1800,
+   "hold_ms": 5860
+  },
+  {
+   "t": "We agreed v2 waits until the Qwen voices, which need a GPU machine, work on prod. No GPU machine runs Qwen for us today, and without one the browser's own voice speaks.",
+   "move_ms": 1800,
+   "hold_ms": 6040
+  },
+  {
+   "t": "The other path is to ship with the browser's voice and add Kokoro, a voice that runs on the host's own CPU, after the release.",
+   "move_ms": 1400,
+   "hold_ms": 4780
+  }
+ ]
+}

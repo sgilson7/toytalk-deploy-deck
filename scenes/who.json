@@ -1,0 +1,33 @@
+{
+ "id": "who",
+ "title": "Who does what",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "I run the scope, the checks and the tag, and I watch the smoke deploy and the deploy.",
+   "move_ms": 1800,
+   "hold_ms": 3550
+  },
+  {
+   "t": "Another team member with write access approves the tag.",
+   "move_ms": 1000,
+   "hold_ms": 2650
+  },
+  {
+   "t": "Whoever holds the keys to the two servers does the smoke deploy, the read-only look, the backup and the deploy.",
+   "move_ms": 1200,
+   "hold_ms": 5500
+  },
+  {
+   "t": "Claude, the coding agent, writes the runbook, the written steps for the day, and the ToyTalk design journal, and never touches prod or the database.",
+   "move_ms": 800,
+   "hold_ms": 5440
+  },
+  {
+   "t": "You decide the backup, model, voice and timing questions before any of this starts.",
+   "move_ms": 1000,
+   "hold_ms": 3490
+  }
+ ]
+}

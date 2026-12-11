@@ -1,0 +1,38 @@
+{
+ "id": "runbook",
+ "title": "The deploy script, the same on both servers",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "The same script runs twice. First on dev.toytalk.org as the smoke deploy, then on toytalk.org on deploy day, and only the SITE line changes.",
+   "move_ms": 1200,
+   "hold_ms": 5200
+  },
+  {
+   "t": "The day before, look without changing anything. Check what's running, that the disk has 45 GB free, the certificate's dates, and which new settings the tag needs.",
+   "move_ms": 800,
+   "hold_ms": 5860
+  },
+  {
+   "t": "On the day, stop nginx so nothing new gets written, then back up the database, the uploads and the settings. Restore the dump into a scratch database and compare every table, so we know the backup opens.",
+   "move_ms": 1000,
+   "hold_ms": 7090
+  },
+  {
+   "t": "Switch to the tag, add its settings by name, and deploy. Then read the log, because a failed migration prints a warning and the script still reports success.",
+   "move_ms": 1200,
+   "hold_ms": 5710
+  },
+  {
+   "t": "A failed build means way back 1, the old tag and the old settings. A migration warning means way back 2, restoring the dump and the uploads. Both end with the same comparison against the backup.",
+   "move_ms": 1400,
+   "hold_ms": 6820
+  },
+  {
+   "t": "Then the four checks and the front-end files, and the commit goes in the journal. When dev.toytalk.org passes, the same script runs on toytalk.org.",
+   "move_ms": 1400,
+   "hold_ms": 5410
+  }
+ ]
+}

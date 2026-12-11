@@ -1,0 +1,33 @@
+{
+ "id": "backup-questions",
+ "title": "A backup is a second copy of student data",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Before we make this second copy, you decide four things about it. Each one comes with my default.",
+   "move_ms": 1200,
+   "hold_ms": 3910
+  },
+  {
+   "t": "Where it lives. My default is the host's own disk, and it's never copied off.",
+   "move_ms": 1600,
+   "hold_ms": 3310
+  },
+  {
+   "t": "How long we keep it. My default is 30 days, then it's deleted.",
+   "move_ms": 2400,
+   "hold_ms": 2860
+  },
+  {
+   "t": "Who can open it. My default is only the person with the key to the host.",
+   "move_ms": 1400,
+   "hold_ms": 3160
+  },
+  {
+   "t": "Whether our IRB and data-handling plan covers a copy like this, or needs an amendment first. In October we put backups on hold for exactly this check.",
+   "move_ms": 1400,
+   "hold_ms": 5500
+  }
+ ]
+}

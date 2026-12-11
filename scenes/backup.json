@@ -1,0 +1,33 @@
+{
+ "id": "backup",
+ "title": "The backup, before anything changes",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "On the host, the database holds every account, course, toy, chat and setting, and MinIO holds the uploaded files.",
+   "move_ms": 1600,
+   "hold_ms": 4390
+  },
+  {
+   "t": "pg_dump copies the database into one file on the host's own disk, in the quiet window right before the deploy.",
+   "move_ms": 1600,
+   "hold_ms": 4300
+  },
+  {
+   "t": "A copy of the MinIO volume keeps the uploaded files with it.",
+   "move_ms": 1400,
+   "hold_ms": 2800
+  },
+  {
+   "t": "Redis and RabbitMQ hold caches and queued work. My reading is that neither holds student records, so they aren't copied.",
+   "move_ms": 1200,
+   "hold_ms": 4600
+  },
+  {
+   "t": "The rehearsal cut a dump in half and pg_restore --list still read it, because it only reads the table of contents at the front. So the check restores the dump into a scratch database, compares every table with the live one, and drops the copy.",
+   "move_ms": 2000,
+   "hold_ms": 8290
+  }
+ ]
+}

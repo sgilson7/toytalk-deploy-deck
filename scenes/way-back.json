@@ -1,0 +1,33 @@
+{
+ "id": "way-back",
+ "title": "The way back, at each point",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "The backup is taken and checked. Nothing has changed, so stopping here costs nothing.",
+   "move_ms": 1200,
+   "hold_ms": 3550
+  },
+  {
+   "t": "The script stops the site. If anything fails from here, we go back to the code that was running and run the script again.",
+   "move_ms": 1600,
+   "hold_ms": 4630
+  },
+  {
+   "t": "The new code builds and starts. The same way back still works, because the database hasn't changed.",
+   "move_ms": 1200,
+   "hold_ms": 3970
+  },
+  {
+   "t": "The database changes run. They only go one way, so after this the old code doesn't match the database any more.",
+   "move_ms": 2000,
+   "hold_ms": 4330
+  },
+  {
+   "t": "The site is live. A bug gets fixed going forward, and the fix goes through the same checks. Damaged data means restoring the backup and losing what was written since.",
+   "move_ms": 1600,
+   "hold_ms": 5980
+  }
+ ]
+}

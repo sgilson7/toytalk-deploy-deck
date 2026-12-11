@@ -1,0 +1,53 @@
+{
+ "id": "process",
+ "title": "The release in nine stages",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Freeze dev. Only fixes for this release go in, and each one goes through review.",
+   "move_ms": 1600,
+   "hold_ms": 3400
+  },
+  {
+   "t": "Check it. Lint, coverage, every service's tests and the 65 system tests, then a rehearsal on a laptop of the backup, the deploy and both ways back, with made-up data.",
+   "move_ms": 800,
+   "hold_ms": 5980
+  },
+  {
+   "t": "Tag it v2.0.0, a named, fixed version of the code. A second team member with write access approves the tag, and only a tagged commit goes to prod.",
+   "move_ms": 800,
+   "hold_ms": 5380
+  },
+  {
+   "t": "Smoke deploy the tag to dev.toytalk.org, the way prod will get it. That server runs the usability test's version, so it's a real upgrade of a running site, with its own backup first. Nothing on toytalk.org changes.",
+   "move_ms": 800,
+   "hold_ms": 7420
+  },
+  {
+   "t": "Look at the host without changing anything. Check what's running, disk space, certificate dates, the database's version, and which settings exist.",
+   "move_ms": 1600,
+   "hold_ms": 5380
+  },
+  {
+   "t": "Back up the database and the uploaded files on the host, and check the backup opens. Deploy day starts here, and nothing on the site has changed yet.",
+   "move_ms": 1600,
+   "hold_ms": 5470
+  },
+  {
+   "t": "Deploy the tag in a quiet window, a time when no class needs the site. The site is down while it builds, then the database changes run.",
+   "move_ms": 800,
+   "hold_ms": 5050
+  },
+  {
+   "t": "Check the live site with the four checks in DEPLOYMENT.md, the project's deploy guide, then walk through it as a teacher and as a student with test accounts.",
+   "move_ms": 800,
+   "hold_ms": 5710
+  },
+  {
+   "t": "Hand it to classes, and record the commit that's live in the ToyTalk design journal.",
+   "move_ms": 800,
+   "hold_ms": 3520
+  }
+ ]
+}

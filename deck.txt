@@ -1,0 +1,135 @@
+How we’ll deploy ToyTalk v2 to toytalk.org
+
+1. How we’ll deploy ToyTalk v2 to toytalk.org
+  A smoke deploy on dev.toytalk.org first, then on toytalk.org a database backup and a known way back if something goes wrong
+  Sam Gilson · for the PIs
+  Notes: This is how dev gets onto toytalk.org. Before prod, the tag gets two rehearsals. One's a copy of the site on a laptop, where we rehearse the backup, the deploy and both ways back with made-up data, and the other's a smoke deploy to dev.toytalk.org. What neither can check is prod's own student data going through the new code, so a backup comes right before. The decisions at the end are yours, and most of them are about student data.
+
+2. toytalk.org is down right now
+  1. toytalk.org runs the build from 18 Oct, most likely the releasev2.0.base tag, which is on main.
+  2. Its certificate expired on 2 Dec, so a browser warns before it opens the site.
+  3. Past the warning the page is blank. The server stops sending the main script at about 128 KB of its 1.3 MB.
+  4. Renewing the certificate takes the host. It's a few minutes' work for whoever holds the key.
+  5. If v2 isn't ready, the fallback is the usability test's version from dev.toytalk.org, with the same backup and checks. That server doesn't answer from outside right now.
+  Notes: I only looked from outside, so these are readings, not a diagnosis. The certificate's the easy part. It most likely didn't renew itself because of how the host is set up. The blank page is a separate problem, and the read-only look at the host is where we find out whether it's the disk. Both need whoever holds the key. The fallback still changes prod's database if that version has newer migrations, so it gets the same backup first.
+
+3. Merging dev into main changes GitHub, not toytalk.org
+  1. dev, the branch where new work lands, holds 125 commits that main doesn't. They bring toy creation, the Workshop, Chat v2, the shelf, and admin role changes.
+  2. Merging dev into main changes GitHub. toytalk.org keeps running its old code.
+  3. Our two GitHub workflows run the automatic checks, but only on a pull request, a proposed change. Nothing on GitHub can reach the host.
+  4. The deploy is a person with a key to the host, pulling the code and running the prod script.
+  5. Three database changes come with it, and they only go one way. Once they run, the old code doesn't match the database any more.
+  Notes: Simon asked whether toytalk.org updates itself when dev merges into main, and it doesn’t. Our two GitHub workflows, lint and test, only run on pull requests, and nothing on GitHub can reach the host. So the release is a person on the host, and the plan is mostly about making what that person does safe and checked.
+
+4. The release, in nine stages
+  1. Freeze dev. Only fixes for this release go in, and each one goes through review.
+  2. Check it. Lint, coverage, every service's tests and the 65 system tests, then a rehearsal on a laptop of the backup, the deploy and both ways back, with made-up data.
+  3. Tag it v2.0.0, a named, fixed version of the code. A second team member with write access approves the tag, and only a tagged commit goes to prod.
+  4. Smoke deploy the tag to dev.toytalk.org, the way prod will get it. That server runs the usability test's version, so it's a real upgrade of a running site, with its own backup first. Nothing on toytalk.org changes.
+  5. Look at the host without changing anything. Check what's running, disk space, certificate dates, the database's version, and which settings exist.
+  6. Back up the database and the uploaded files on the host, and check the backup opens. Deploy day starts here, and nothing on the site has changed yet.
+  7. Deploy the tag in a quiet window, a time when no class needs the site. The site is down while it builds, then the database changes run.
+  8. Check the live site with the four checks in DEPLOYMENT.md, the project's deploy guide, then walk through it as a teacher and as a student with test accounts.
+  9. Hand it to classes, and record the commit that's live in the ToyTalk design journal.
+  Notes: Step through it. The thing to notice is the line between the rows. Everything above it, the smoke deploy included, leaves toytalk.org alone and can be redone as many times as we like. Everything below it touches prod, and that’s where the backup sits, first.
+
+5. What goes into v2.0.0, and what waits
+  1. Five pieces of work are in flight. dev itself already has #84 merged in.
+  2. dev as it is goes in. The 65 system tests need a rerun, because #84 merged after they last passed.
+  3. #79 adds a safety check on each reply. Jiayu fixed what our review asked for on 11 Dec, so it now waits only on its reviewer model being tested and approved. Until then, on dev's settings, every chat turn would come back unavailable.
+  4. #80 and #85, the kit work, wait for the next release. #80 adds a fourth one-way database change, and #85 hasn't been reviewed.
+  5. The Kokoro voice is designed but not built, and it merges after this release.
+  Notes: My suggestion is dev as it is, plus #79 once its reviewer is approved. Jiayu fixed everything our 8 Dec review asked for on 11 Dec, so what's left isn't code. #79 can't go in half-done, because with dev's current settings every chat turn would come back as unavailable. The kit work waits for the next release, since nobody’s reviewed it past my first pass and it adds another one-way database change.
+
+6. Checking it before prod
+  1. Before prod, the tag gets two rehearsals. One is a copy of the site on a laptop, and the other is a smoke deploy to dev.toytalk.org.
+  2. On the laptop we run lint, coverage and every test, plant breaks to show the tests can fail, and rehearse the backup, the deploy and both ways back with made-up data. Then the smoke deploy upgrades the usability test's version on dev.toytalk.org.
+  3. Only prod can show us four things. They're its student data going through the four database changes, its settings and secrets, its disk and certificate, and its live connections to the GPU servers.
+  4. So the first time this code meets prod's student data is on toytalk.org, which is why the backup comes first.
+  Notes: Two rehearsals come before prod. The laptop one starts from both versions running today, toytalk.org's and dev.toytalk.org's, and it backs up, deploys, goes back both ways and restores, comparing every row and every uploaded file each time. The smoke deploy then does the real upgrade on dev.toytalk.org. That server holds the usability test's data, so it gets its own backup, under the same rules as prod. What neither can show is anything about prod itself, and that’s the list on the right.
+
+7. The backup, before anything changes
+  1. On the host, the database holds every account, course, toy, chat and setting, and MinIO holds the uploaded files.
+  2. pg_dump copies the database into one file on the host's own disk, in the quiet window right before the deploy.
+  3. A copy of the MinIO volume keeps the uploaded files with it.
+  4. Redis and RabbitMQ hold caches and queued work. My reading is that neither holds student records, so they aren't copied.
+  5. The rehearsal cut a dump in half and pg_restore --list still read it, because it only reads the table of contents at the front. So the check restores the dump into a scratch database, compares every table with the live one, and drops the copy.
+  Notes: The person with the key to the host takes the backup in the quiet window, right before the deploy, so almost nothing gets written in between. The check at the bottom matters because a backup nobody has opened might not be a backup. I'd planned on pg_restore --list, until the rehearsal cut a dump in half and --list read it anyway. The scratch restore does put the data into a second database on the same host for about a minute, so it's covered by the same access protocol as the backup itself.
+
+8. A backup is a second copy of student data
+  1. Before we make this second copy, you decide four things about it. Each one comes with my default.
+  2. Where it lives. My default is the host's own disk, and it's never copied off.
+  3. How long we keep it. My default is 30 days, then it's deleted.
+  4. Who can open it. My default is only the person with the key to the host.
+  5. Whether our IRB and data-handling plan covers a copy like this, or needs an amendment first. In October we put backups on hold for exactly this check.
+  Notes: I don’t want us to make copies of student data without you knowing where they are. The defaults keep the copy on the same machine that already holds the data, for a short time, readable by one person. If the plan needs an amendment for even that, I’d rather know now than after the deploy.
+
+9. Deploy day
+  1. Tell teachers when the site will be down, and deploy in a quiet window, not the morning of a class.
+  2. Take and check the backup, switch to the approved tag, and add any new settings by name. Their values never get pasted into chat or saved in git.
+  3. Run the prod script with --build. The site is down while the new code builds, and the smoke deploy on dev.toytalk.org tells us how long that takes.
+  4. Read the migration output, what the database changes print as they run. A warning means stop and restore, even though the script still reports success.
+  5. At any point on the day, two things never run on prod. --clean erases every course, toy, chat and upload. A Docker prune deletes stored software, and MinIO's can't be downloaded again.
+  6. Run the four checks in DEPLOYMENT.md, and record the commit that's live.
+  Notes: Two of these are traps in today’s script. A failed migration prints a warning and exits as if it worked, so somebody has to read the output. And the clean flag the script suggests after a failure would wipe everything. I don’t know yet how long the site is down, and the smoke deploy on dev.toytalk.org is where we find out how long a build takes. The log in the picture is a sketch of what that looks like, not the script’s exact words.
+
+10. The way back, at each point
+  1. The backup is taken and checked. Nothing has changed, so stopping here costs nothing.
+  2. The script stops the site. If anything fails from here, we go back to the code that was running and run the script again.
+  3. The new code builds and starts. The same way back still works, because the database hasn't changed.
+  4. The database changes run. They only go one way, so after this the old code doesn't match the database any more.
+  5. The site is live. A bug gets fixed going forward, and the fix goes through the same checks. Damaged data means restoring the backup and losing what was written since.
+  Notes: The dashed line is the point of no return for the database’s structure. Before it, going back is free. After it, going back means the backup, and anything students wrote after the backup is lost. So the deploy happens in a quiet window with time to fix forward before a class. If v2 itself isn’t ready, there's a third way, putting the usability test's version from dev.toytalk.org on prod. It's a known version that ran with real classes, and it goes through the same backup and checks.
+
+11. The deploy script, the same on both servers
+  1. The same script runs twice. First on dev.toytalk.org as the smoke deploy, then on toytalk.org on deploy day, and only the SITE line changes.
+  2. The day before, look without changing anything. Check what's running, that the disk has 45 GB free, the certificate's dates, and which new settings the tag needs.
+  3. On the day, stop nginx so nothing new gets written, then back up the database, the uploads and the settings. Restore the dump into a scratch database and compare every table, so we know the backup opens.
+  4. Switch to the tag, add its settings by name, and deploy. Then read the log, because a failed migration prints a warning and the script still reports success.
+  5. A failed build means way back 1, the old tag and the old settings. A migration warning means way back 2, restoring the dump and the uploads. Both end with the same comparison against the backup.
+  6. Then the four checks and the front-end files, and the commit goes in the journal. When dev.toytalk.org passes, the same script runs on toytalk.org.
+  Notes: This is the runbook from the design journal, where every line that runs on the host is written out. What matters here is the order, and that it's the same script twice. dev.toytalk.org goes first, so the first time we run it for real nothing a class uses depends on it. Two stops are built in. A failed build goes back to the old tag, and a migration warning means restoring the backup, which is why the doors close before the backup is taken.
+
+12. Where students’ words go, and what voice they hear
+  1. A student's question goes to chat-service on the toytalk.org host, which asks a model for the reply.
+  2. DEPLOYMENT.md says that model is Llama on Hazel, with no OpenAI key on prod, so students' words go to the university's cluster and not to OpenAI.
+  3. Hazel has no reliable GPU right now, and the dev site runs gpt-5.4-mini. Shipping that would send students' words to OpenAI, so it's your decision, not a setting.
+  4. We agreed v2 waits until the Qwen voices, which need a GPU machine, work on prod. No GPU machine runs Qwen for us today, and without one the browser's own voice speaks.
+  5. The other path is to ship with the browser's voice and add Kokoro, a voice that runs on the host's own CPU, after the release.
+  Notes: These two aren’t settings I can change on deploy day. They’re decisions about where student data goes and what we promised about the voices, and they’re yours. The deploy script doesn’t check either one, so we decide before the deploy, not during it.
+
+13. #79 puts a second model between the reply and the student
+  1. On dev today, chat-service asks the chat model for a reply and sends it straight to the student.
+  2. #79 adds a second model that reads every reply before the student does. It's sent the reply, the student's question and up to four earlier rounds of the chat.
+  3. It answers pass, reject or nothing. A rejected reply is thrown away and the student gets a fixed safe message. If it doesn't answer within 5 seconds, the student gets an error.
+  4. It replaces today's checks on the student's message and on the toy's personality settings, and every reply now waits for its review before the student sees it.
+  5. It only sends to a reviewer URL the team has approved for student data. dev has none, so every chat turn would come back unavailable, and that's why it can't go in half-done.
+  6. So #79 needs three things before v2. A reviewer running on Hazel that passes its test, your approval of that URL for student data, and a bar we agree on for wrong verdicts and waiting time.
+  Notes: This is the one piece of new code that changes what happens to students’ words, so it needs your sign-off and not just a code review. The reviewer gets the student’s question and up to four earlier rounds with every reply, and nothing is de-identified first. The code only allows a vLLM model at an approved URL as the reviewer, so it can’t be OpenAI. If Hazel isn’t ready, #79 waits even if you allow OpenAI for the chat itself. Jiayu’s 154 out of 154 result was on gpt-5.4-mini before the history was added, so it doesn’t tell us how Llama on Hazel will do. That’s why I’m asking you to agree the bar before we test it, how many harmful replies let through, how many safe ones blocked, and how long students wait.
+
+14. Who does what
+  1. I run the scope, the checks and the tag, and I watch the smoke deploy and the deploy.
+  2. Another team member with write access approves the tag.
+  3. Whoever holds the keys to the two servers does the smoke deploy, the read-only look, the backup and the deploy.
+  4. Claude, the coding agent, writes the runbook, the written steps for the day, and the ToyTalk design journal, and never touches prod or the database.
+  5. You decide the backup, model, voice and timing questions before any of this starts.
+  Notes: The servers are the team's part. Whoever holds their keys does the certificate, the smoke deploy, the read-only look, the backup and the deploy.
+
+15. After it’s live
+  1. Once it's live, run the four checks, then walk through it as a teacher and as a student with test accounts.
+  2. Before each class, check both GPU connections, the chat model's and the voice's, because nothing restarts them after a crash.
+  3. When the backup's time is up, it's deleted.
+  4. Then we build the automatic release pipeline, so the next release is a tag, the checks, a throwaway test copy and one approval.
+  5. It waits until after this release, because a new gate, an automatic check that can stop a release, isn't working until we've watched it stop a planted failure.
+  Notes: We didn’t build the automatic pipeline before this release on purpose. A new gate isn’t working until we’ve watched it stop a planted failure, and that’s not something to rush the week before classes.
+
+16. What we need from you
+  - The certificate: renew it now so the site opens, and make sure it renews itself after
+  - Backups: where they live, how long we keep them, who can open them, and whether our IRB and data-handling plan covers them
+  - Models: Llama on Hazel only, or OpenAI allowed if Hazel isn’t ready
+  - The reply check (#79): approve its reviewer on Hazel for students’ questions and recent chat, and agree the bar for wrong verdicts and waiting before we test it
+  - Voice: hold v2 for Qwen, or ship with the browser’s voice and add Kokoro after
+  - The fallback: if v2 isn’t ready, put the usability test’s version from dev.toytalk.org on toytalk.org
+  - When: a quiet window, before classes need the site
+  From the team: who does the server steps on the day.
+  Notes: If you only answer one today, make it the backup, because nothing on prod changes until it’s settled.

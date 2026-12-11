@@ -1,0 +1,33 @@
+{
+ "id": "after",
+ "title": "After it's live",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Once it's live, run the four checks, then walk through it as a teacher and as a student with test accounts.",
+   "move_ms": 1400,
+   "hold_ms": 4210
+  },
+  {
+   "t": "Before each class, check both GPU connections, the chat model's and the voice's, because nothing restarts them after a crash.",
+   "move_ms": 1600,
+   "hold_ms": 4750
+  },
+  {
+   "t": "When the backup's time is up, it's deleted.",
+   "move_ms": 1600,
+   "hold_ms": 2290
+  },
+  {
+   "t": "Then we build the automatic release pipeline, so the next release is a tag, the checks, a throwaway test copy and one approval.",
+   "move_ms": 1800,
+   "hold_ms": 4810
+  },
+  {
+   "t": "It waits until after this release, because a new gate, an automatic check that can stop a release, isn't working until we've watched it stop a planted failure.",
+   "move_ms": 1800,
+   "hold_ms": 5770
+  }
+ ]
+}

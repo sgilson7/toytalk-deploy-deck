@@ -1,0 +1,38 @@
+{
+ "id": "deploy-day",
+ "title": "Deploy day",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "Tell teachers when the site will be down, and deploy in a quiet window, not the morning of a class.",
+   "move_ms": 1200,
+   "hold_ms": 3970
+  },
+  {
+   "t": "Take and check the backup, switch to the approved tag, and add any new settings by name. Their values never get pasted into chat or saved in git.",
+   "move_ms": 1400,
+   "hold_ms": 5350
+  },
+  {
+   "t": "Run the prod script with --build. The site is down while the new code builds, and the smoke deploy on dev.toytalk.org tells us how long that takes.",
+   "move_ms": 2000,
+   "hold_ms": 5410
+  },
+  {
+   "t": "Read the migration output, what the database changes print as they run. A warning means stop and restore, even though the script still reports success.",
+   "move_ms": 2200,
+   "hold_ms": 5530
+  },
+  {
+   "t": "At any point on the day, two things never run on prod. --clean erases every course, toy, chat and upload. A Docker prune deletes stored software, and MinIO's can't be downloaded again.",
+   "move_ms": 1600,
+   "hold_ms": 6520
+  },
+  {
+   "t": "Run the four checks in DEPLOYMENT.md, and record the commit that's live.",
+   "move_ms": 1400,
+   "hold_ms": 3160
+  }
+ ]
+}

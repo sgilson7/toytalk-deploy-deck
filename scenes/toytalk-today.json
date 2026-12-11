@@ -1,0 +1,33 @@
+{
+ "id": "toytalk-today",
+ "title": "toytalk.org is down right now",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "toytalk.org runs the build from 18 Oct, most likely the releasev2.0.base tag, which is on main.",
+   "move_ms": 1000,
+   "hold_ms": 3850
+  },
+  {
+   "t": "Its certificate expired on 2 Dec, so a browser warns before it opens the site.",
+   "move_ms": 1200,
+   "hold_ms": 3340
+  },
+  {
+   "t": "Past the warning the page is blank. The server stops sending the main script at about 128 KB of its 1.3 MB.",
+   "move_ms": 1600,
+   "hold_ms": 4210
+  },
+  {
+   "t": "Renewing the certificate takes the host. It's a few minutes' work for whoever holds the key.",
+   "move_ms": 1600,
+   "hold_ms": 4270
+  },
+  {
+   "t": "If v2 isn't ready, the fallback is the usability test's version from dev.toytalk.org, with the same backup and checks. That server doesn't answer from outside right now.",
+   "move_ms": 1400,
+   "hold_ms": 6070
+  }
+ ]
+}

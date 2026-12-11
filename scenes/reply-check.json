@@ -1,0 +1,38 @@
+{
+ "id": "reply-check",
+ "title": "#79 puts a second model between the reply and the student",
+ "width": 960,
+ "height": 540,
+ "steps": [
+  {
+   "t": "On dev today, chat-service asks the chat model for a reply and sends it straight to the student.",
+   "move_ms": 2600,
+   "hold_ms": 3880
+  },
+  {
+   "t": "#79 adds a second model that reads every reply before the student does. It's sent the reply, the student's question and up to four earlier rounds of the chat.",
+   "move_ms": 2400,
+   "hold_ms": 5740
+  },
+  {
+   "t": "It answers pass, reject or nothing. A rejected reply is thrown away and the student gets a fixed safe message. If it doesn't answer within 5 seconds, the student gets an error.",
+   "move_ms": 1600,
+   "hold_ms": 6280
+  },
+  {
+   "t": "It replaces today's checks on the student's message and on the toy's personality settings, and every reply now waits for its review before the student sees it.",
+   "move_ms": 2000,
+   "hold_ms": 5770
+  },
+  {
+   "t": "It only sends to a reviewer URL the team has approved for student data. dev has none, so every chat turn would come back unavailable, and that's why it can't go in half-done.",
+   "move_ms": 1600,
+   "hold_ms": 6220
+  },
+  {
+   "t": "So #79 needs three things before v2. A reviewer running on Hazel that passes its test, your approval of that URL for student data, and a bar we agree on for wrong verdicts and waiting time.",
+   "move_ms": 2000,
+   "hold_ms": 6670
+  }
+ ]
+}
